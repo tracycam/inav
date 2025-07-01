@@ -1,26 +1,26 @@
 /*
- * This file is part of INAV Project.
- *
- * This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/.
- *
- * Alternatively, the contents of this file may be used under the terms
- * of the GNU General Public License Version 3, as described below:
- *
- * This file is free software: you may copy, redistribute and/or modify
- * it under the terms of the GNU General Public License as published by the
- * Free Software Foundation, either version 3 of the License, or (at your
- * option) any later version.
- *
- * This file is distributed in the hope that it will be useful, but
- * WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
- * Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see http://www.gnu.org/licenses/.
- */
+* This file is part of INAV Project.
+*
+* This Source Code Form is subject to the terms of the Mozilla Public
+* License, v. 2.0. If a copy of the MPL was not distributed with this file,
+* You can obtain one at http://mozilla.org/MPL/2.0/.
+*
+* Alternatively, the contents of this file may be used under the terms
+* of the GNU General Public License Version 3, as described below:
+*
+* This file is free software: you may copy, redistribute and/or modify
+* it under the terms of the GNU General Public License as published by the
+* Free Software Foundation, either version 3 of the License, or (at your
+* option) any later version.
+*
+* This file is distributed in the hope that it will be useful, but
+* WITHOUT ANY WARRANTY; without even the implied warranty of
+* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+* Public License for more details.
+*
+* You should have received a copy of the GNU General Public License
+* along with this program. If not, see http://www.gnu.org/licenses/.
+*/
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -374,7 +374,10 @@ static uint32_t txBytesFree(const displayPort_t *displayPort)
 static bool getFontMetadata(displayFontMetadata_t *metadata, const displayPort_t *displayPort)
 {
     UNUSED(displayPort);
-    metadata->charCount = 1024;
+    if(currentOsdMode == SD_3016)
+        metadata->charCount = 512;
+    else
+        metadata->charCount = 1024;
     metadata->version = FONT_VERSION;
     return true;
 }
@@ -422,6 +425,25 @@ static int release(displayPort_t *displayPort)
     return output(displayPort, MSP_DISPLAYPORT, subcmd, sizeof(subcmd));
 }
 
+static int writeFontCharacter(displayPort_t *displayPort, uint16_t addr, const osdCharacter_t *chr)
+{
+    int res;
+    uint8_t buf[OSD_CHAR_BYTES + 4];
+
+    buf[0] = MSP_DP_CHAR_WRITE;
+    buf[1] = addr&0xff;
+    buf[2] = (addr >> 8)&0xff;
+    buf[3] = 0;
+
+    memcpy(&buf[4], (char *)chr, OSD_CHAR_BYTES);
+
+    res = output(displayPort, MSP_DISPLAYPORT, buf, OSD_CHAR_BYTES + 4);
+
+    delay(20);
+
+    return res;
+}
+
 static const displayPortVTable_t mspOsdVTable = {
     .grab = grab,
     .release = release,
@@ -437,6 +459,7 @@ static const displayPortVTable_t mspOsdVTable = {
     .txBytesFree = txBytesFree,
     .supportedTextAttributes = supportedTextAttributes,
     .getFontMetadata = getFontMetadata,
+    .writeFontCharacter = writeFontCharacter,
     .isReady = isReady,
 };
 
@@ -521,10 +544,10 @@ displayPort_t* mspOsdDisplayPortInit(const videoSystem_e videoSystem)
 }
 
 /*
- * Intercept MSP processor.
- * VTX sends an MSP command every 125ms or so.
- * VTX will have be marked as not ready if no commands received within VTX_TIMEOUT ms.
- */
+* Intercept MSP processor.
+* VTX sends an MSP command every 125ms or so.
+* VTX will have be marked as not ready if no commands received within VTX_TIMEOUT ms.
+*/
 static mspResult_e processMspCommand(mspPacket_t *cmd, mspPacket_t *reply, mspPostProcessFnPtr *mspPostProcessFn)
 {
     if ((vtxSeen && !vtxActive) || (cmd->cmd == MSP_EEPROM_WRITE)) {
@@ -562,7 +585,7 @@ static mspResult_e fixDjiBrokenO4ProcessMspCommand(mspPacket_t *cmd, mspPacket_t
         sbufWriteU16(dst, 0);
         sbufWriteU16(dst, packSensorStatus());
         sbufWriteData(dst, &flightModeBitmask,
-                      4);  // unconditional part of flags, first 32 bits
+                    4);  // unconditional part of flags, first 32 bits
         sbufWriteU8(dst, getConfigProfile());
 
         sbufWriteU16(dst, constrain(averageSystemLoadPercent, 0, 100));

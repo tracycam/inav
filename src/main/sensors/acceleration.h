@@ -42,8 +42,10 @@ typedef enum {
     ACC_ICM20689,
     ACC_BMI088,
     ACC_ICM42605,
+    ACC_ICM42607,
     ACC_BMI270,
     ACC_LSM6DXX,
+    ACC_LSM6DSV16X,
     ACC_FAKE,
     ACC_MAX = ACC_FAKE
 } accelerationSensor_e;

@@ -20,9 +20,8 @@
 #define TARGET_BOARD_IDENTIFIER "SP4W"
 #define USBD_PRODUCT_STRING  "SpeedyBee F405 Wing"
 
-// LEDs
-#define LED0                    PA14  //Blue
-#define LED1                    PA13  //Green
+#define LED0                    PA14
+#define LED1                    PA13
 
 // Beeper
 #define BEEPER                  PC15
@@ -102,6 +101,17 @@
 #define IMU_ICM42605_ALIGN      CW270_DEG
 #define ICM42605_CS_PIN         PA4
 #define ICM42605_SPI_BUS        BUS_SPI1
+
+#define USE_IMU_ICM42607
+#define IMU_ICM42607_ALIGN      CW270_DEG
+#define ICM42607_CS_PIN         PA4
+#define ICM42607_SPI_BUS        BUS_SPI1
+
+// LSM6DSV16X / LSM6DSK320X
+#define USE_IMU_LSM6DSV16X
+#define IMU_LSM6DSV16X_ALIGN    CW270_DEG
+#define LSM6DSV16X_CS_PIN       PA4
+#define LSM6DSV16X_SPI_BUS      BUS_SPI1
 
 // Baro
 #define USE_BARO

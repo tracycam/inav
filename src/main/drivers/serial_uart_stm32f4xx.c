@@ -233,9 +233,8 @@ void uartIrqHandler(uartPort_t *s)
         }
     }
 
-    if (USART_GetITStatus(s->USARTx, USART_FLAG_ORE) == SET)
-    {
-        USART_ClearITPendingBit (s->USARTx, USART_IT_ORE);
+    if (s->USARTx->SR & USART_FLAG_ORE) {
+        (void)s->USARTx->DR;
     }
 }
 
